@@ -5,14 +5,29 @@
   <meta name="description" content="dreaming of jumps in the sky / use mouse to control">
   <meta name="title" content="Skydreams">
   <meta charset=utf-8>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+
 </head>
 <body id=b>
 <canvas id=a></canvas>
+<button id="jumpBtn" type="button">JUMP</button>
+<div id="hint">Drag to steer &nbsp;&middot;&nbsp; Hold JUMP to bounce</div>
+
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 #a { position: relative; display: block; }
 .play { position: fixed; top: 50%; left: 50%; transform: translateX(-50%)translateY(-50%); font-size: 30px; font-family: arial, sans-serif; background: #f3f4f5; padding: 15px; border: 2px solid #ddd; border-radius: 2px; }
-:root { touch-action: pan-x pan-y; height: 100%; } /* mobile */
+:root { touch-action: pan-x pan-y; height: 100%; }
+
+/* MIRROR: mobile-friendly layout + controls (game code untouched) */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#0b2a6b}
+#a{position:fixed;inset:0;width:100vw;height:100vh;touch-action:none}
+:root{touch-action:none}
+#jumpBtn{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:5;width:84px;height:84px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.28);color:#fff;font:700 17px/1 Arial,sans-serif;letter-spacing:.5px;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#jumpBtn.held{background:rgba(255,255,255,.55)}
+#hint{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;background:rgba(0,0,0,.45);color:#fff;font:14px/1.4 Arial,sans-serif;padding:8px 14px;border-radius:20px;white-space:nowrap;transition:opacity 1s}
+#hint.fade{opacity:0}
+ /* mobile */
 </style>
 
 <script>
@@ -101,6 +116,62 @@ console.log(
 
 for(_=']=o(Ge=F=F>S=E--;)D;eDC),BBc.Av,w@p,q#,${"i(!99 e/-1e3,=(e,h,2+500,e*l/30Ge-a.heighte%4*/)**.7/t,B[m,n,lGQc.fill&&(onmouse,(40-g+M)/30**(g+e&1)3Aellipse(m,n,Math.min(.5,g-M	for($&d[M+3|0][round(Q+3)]a.widthAlineTo(! +70*(g>>7B6BRect(AbeginPath(())random()Q=$=M=P=R=S=T=b=3,I=/2,d=[],ia,t=1)=>{StylF`hsl(${e}"h}%"a}%"t})`},ot)=>[/(e-Q+(t-3)**2/*cos((M+t)/49)/2-(h-t*t/.7*/t];movFF>I=e.x,downE.1,upEsetInterval(F>{F0C!170+9+M,770-9*,/2B! (e*e+M* )%,e**3.3%,0);g=M+40|0;g>M;g--){Fd.length;e<=g;)R<-8&<.2,1e4)R=4,400)B<.1b=3*|T=max(7-b,T-5*|0))BR--,d[e++]=s=[],f=7;fDs[f]=e<35|.9<|R<0&T<=f&f<T+b&>.2,M/1e4);f=2;fDF7Cd[g][e][#3	B[r,u2	B[@3	+1B[x,y2	+1Bf?(30+9@,x-v)):(9+5#,r-pB60+30#r,ux,y@))}0<=!.5,l/4,l/9,9BF C!M/9-3,9 -.7*e+.1$+.359;-4<$Q+=I//2-.25,$+=P-=.006,M+=.5,.M/5e3B$<0&-.3<)$=P=S)},16)';G=/[-#@-G]/.exec(_);)with(_.split(G))_=join(shift());eval(_)
 // =======================
+</script>
+
+<script>
+// MIRROR: mobile controls. The game steers on mousemove (I = e.x) and jumps
+// while mousedown (S = .1). Phones have neither, so touch is mapped onto
+// those same mouse events -- the game code itself is untouched.
+(function(){
+  var jumpBtn = document.getElementById('jumpBtn'),
+      hint = document.getElementById('hint');
+  function mouse(type, x, y){
+    window.dispatchEvent(new MouseEvent(type, {bubbles: true, cancelable: true, clientX: x, clientY: y}));
+  }
+  function fit(){
+    a.width = innerWidth; a.height = innerHeight;
+    if (typeof I !== 'undefined') I = Math.max(0, Math.min(I, a.width));
+  }
+  addEventListener('resize', fit);
+  addEventListener('orientationchange', function(){ setTimeout(fit, 100); });
+  addEventListener('load', function(){
+    fit();
+    if (typeof I !== 'undefined') I = a.width / 2; // neutralise any stray mousemove at (0,0) during load
+    setTimeout(function(){ if (hint) hint.classList.add('fade'); }, 5000);
+  });
+  // Steering: one finger dragging anywhere on the canvas.
+  var steerId = null;
+  a.addEventListener('touchstart', function(e){
+    e.preventDefault();
+    var t = e.changedTouches[0];
+    if (steerId === null) { steerId = t.identifier; mouse('mousemove', t.clientX, t.clientY); }
+    if (hint) hint.classList.add('fade');
+  }, {passive: false});
+  a.addEventListener('touchmove', function(e){
+    e.preventDefault();
+    for (var k = 0; k < e.changedTouches.length; k++) {
+      var t = e.changedTouches[k];
+      if (t.identifier === steerId) mouse('mousemove', t.clientX, t.clientY);
+    }
+  }, {passive: false});
+  function steerEnd(e){
+    for (var k = 0; k < e.changedTouches.length; k++)
+      if (e.changedTouches[k].identifier === steerId) steerId = null;
+  }
+  a.addEventListener('touchend', steerEnd);
+  a.addEventListener('touchcancel', steerEnd);
+  // Jumping: hold the JUMP button -- a second thumb while steering, or alone.
+  function jumpOn(e){ if (e.cancelable) e.preventDefault(); mouse('mousedown', innerWidth - 60, innerHeight - 60); jumpBtn.classList.add('held'); }
+  function jumpOff(e){ if (e && e.cancelable) e.preventDefault(); mouse('mouseup', innerWidth - 60, innerHeight - 60); jumpBtn.classList.remove('held'); }
+  jumpBtn.addEventListener('touchstart', jumpOn, {passive: false});
+  jumpBtn.addEventListener('touchend', jumpOff);
+  jumpBtn.addEventListener('touchcancel', jumpOff);
+  jumpBtn.addEventListener('mousedown', function(e){ e.preventDefault(); jumpOn(e); });
+  jumpBtn.addEventListener('mouseup', jumpOff);
+  jumpBtn.addEventListener('mouseleave', jumpOff);
+  // Stop pull-to-refresh / scroll gestures anywhere on the page.
+  document.addEventListener('touchmove', function(e){ e.preventDefault(); }, {passive: false});
+})();
 </script>
 </body>
 
