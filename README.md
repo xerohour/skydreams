@@ -19,3 +19,4 @@ The game code is byte-identical to the origin. The mirror adds only:
 - CSS to pin the canvas full-screen with no scrolling or pull-to-refresh;
 - touch controls: drag anywhere on the canvas to steer, hold the on-screen JUMP button to bounce (a second thumb while steering). These dispatch the same mousemove / mousedown events the game already listens for;
 - a resize handler so rotating the phone refits the canvas, and a fading "Drag to steer · Hold JUMP to bounce" hint.
+- steering is pinned to screen centre for the first few seconds after load, until the player's first real input: some browsers fire a stray mousemove at (0,0) just after load, which would otherwise steer the ball straight off the track and freeze the game before the player touches anything.
