@@ -1,0 +1,108 @@
+<!doctype html>
+<head>
+  <title>Skydreams ~ js1024</title>
+  <meta name="author" content="KilledByAPixel">
+  <meta name="description" content="dreaming of jumps in the sky / use mouse to control">
+  <meta name="title" content="Skydreams">
+  <meta charset=utf-8>
+</head>
+<body id=b>
+<canvas id=a></canvas>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+#a { position: relative; display: block; }
+.play { position: fixed; top: 50%; left: 50%; transform: translateX(-50%)translateY(-50%); font-size: 30px; font-family: arial, sans-serif; background: #f3f4f5; padding: 15px; border: 2px solid #ddd; border-radius: 2px; }
+:root { touch-action: pan-x pan-y; height: 100%; } /* mobile */
+</style>
+
+<script>
+
+// Entry configuration
+// ===================
+
+var title = "Skydreams";
+
+// Shim setup and polyfills (do not edit)
+// ======================================
+
+a = document.getElementById("a");
+a.width = innerWidth;
+a.height = innerHeight;
+
+b = document.getElementById("b");
+
+c = a.getContext("2d");
+d = document;
+
+var M = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent); // detects if the user is on mobile
+
+if (M) {
+  a.oncontextmenu = function (e) { e.preventDefault(); } // prevents context menu on mobile
+}
+
+window.AudioContext = window.AudioContext || window.webkitAudioContext;
+window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame || window.msRequestAnimationFrame;
+a.requestPointerLock = a.requestPointerLock || a.mozRequestPointerLock || a.webkitRequestPointerLock;
+navigator.getUserMedia = navigator.getUserMedia || navigator.webkitGetUserMedia || navigator.mozGetUserMedia || navigator.msGetUserMedia;
+if (typeof OscillatorNode !== 'undefined' && OscillatorNode.prototype) {
+  OscillatorNode.prototype.start = OscillatorNode.prototype.start || OscillatorNode.prototype.noteOn;
+  OscillatorNode.prototype.stop = OscillatorNode.prototype.stop || OscillatorNode.prototype.noteOff;
+}
+
+// Add a start button if sound is present in the code
+onload = () => {
+    var entry_code = entry.innerText;
+    var has_sound = false;
+    if(entry_code.includes('eval')) {
+        try {
+          eval(entry_code.replace(/eval\(/g, 'throw(').replace(/eval\`/g, 'throw`'));
+          // ! parent.eval(entry_code.replace(/eval\(/g, 'throw(').replace(/eval\`/g, 'throw`'));
+        }
+        catch(e){
+            entry_code = e;
+        }
+    }
+    
+    try {
+      if(entry_code.includes("AudioContext")||entry_code.includes("Oscillator")||entry_code.includes("speak")||entry_code.includes("play")||entry_code.includes("autoplay")){
+          b.insertAdjacentHTML("beforeEnd", "<button class='play' onclick='start_demo(this)'>PLAY</button>");
+      } else {
+        eval(entry.innerText);
+        // ! parent.eval(entry.innerText);
+      }
+    } catch(e) {
+        // I have no idea what this does but I think it will make demos that contain eval naturally (no compressor used) work
+        entry_code = entry.innerText;
+        eval(entry_code);
+        // ! parent.eval(entry_code);
+    }
+};
+
+// Makes the "window." be optional in the demo code
+function start_demo(button) {
+  console.log(entry.innerText);
+  eval(entry.innerText);
+  // ! parent.eval(entry.innerText);
+  button.remove();
+}
+
+console.log(
+    a, // canvas
+    b, // body
+    c, // 2D canvas context
+    d  // document
+);
+
+</script>
+
+<script type=text id=entry>
+// Your entry goes here 👇
+// =======================
+
+for(_=']=o(Ge=F=F>S=E--;)D;eDC),BBc.Av,w@p,q#,${"i(!99 e/-1e3,=(e,h,2+500,e*l/30Ge-a.heighte%4*/)**.7/t,B[m,n,lGQc.fill&&(onmouse,(40-g+M)/30**(g+e&1)3Aellipse(m,n,Math.min(.5,g-M	for($&d[M+3|0][round(Q+3)]a.widthAlineTo(! +70*(g>>7B6BRect(AbeginPath(())random()Q=$=M=P=R=S=T=b=3,I=/2,d=[],ia,t=1)=>{StylF`hsl(${e}"h}%"a}%"t})`},ot)=>[/(e-Q+(t-3)**2/*cos((M+t)/49)/2-(h-t*t/.7*/t];movFF>I=e.x,downE.1,upEsetInterval(F>{F0C!170+9+M,770-9*,/2B! (e*e+M* )%,e**3.3%,0);g=M+40|0;g>M;g--){Fd.length;e<=g;)R<-8&<.2,1e4)R=4,400)B<.1b=3*|T=max(7-b,T-5*|0))BR--,d[e++]=s=[],f=7;fDs[f]=e<35|.9<|R<0&T<=f&f<T+b&>.2,M/1e4);f=2;fDF7Cd[g][e][#3	B[r,u2	B[@3	+1B[x,y2	+1Bf?(30+9@,x-v)):(9+5#,r-pB60+30#r,ux,y@))}0<=!.5,l/4,l/9,9BF C!M/9-3,9 -.7*e+.1$+.359;-4<$Q+=I//2-.25,$+=P-=.006,M+=.5,.M/5e3B$<0&-.3<)$=P=S)},16)';G=/[-#@-G]/.exec(_);)with(_.split(G))_=join(shift());eval(_)
+// =======================
+</script>
+</body>
+
+<!-- THIS DEMO IS OWNED BY KILLEDBYAPIXEL. DO NOT COPY -->
+<!-- JS1024 - 2026 (c) KilledByAPixel -->
