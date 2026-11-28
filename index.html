@@ -134,9 +134,30 @@ for(_=']=o(Ge=F=F>S=E--;)D;eDC),BBc.Av,w@p,q#,${"i(!99 e/-1e3,=(e,h,2+500,
   }
   addEventListener('resize', fit);
   addEventListener('orientationchange', function(){ setTimeout(fit, 100); });
+  // The game steers from the last mouse x, centred at load. Some browsers
+  // fire a stray mousemove at (0,0) shortly after load; with no mouse on a
+  // phone that would steer the ball straight off the track and freeze the
+  // game within a second. Until the player actually steers, keep I pinned
+  // to the centre for the first few seconds after load.
+  var userInput = false;
+  function noteInput(e){
+    // A stray mousemove at exactly (0,0) is not steering: a real player
+    // steering hard left passes through x > 0 first. Ignore it so the
+    // centre pin below is not switched off by the stray itself.
+    if (e && e.type === 'mousemove' && e.clientX <= 0) return;
+    userInput = true;
+  }
+  addEventListener('mousemove', noteInput, true);
+  addEventListener('mousedown', noteInput, true);
+  addEventListener('touchstart', noteInput, true);
   addEventListener('load', function(){
     fit();
-    if (typeof I !== 'undefined') I = a.width / 2; // neutralise any stray mousemove at (0,0) during load
+    if (typeof I !== 'undefined') I = a.width / 2;
+    var pin = setInterval(function(){
+      if (userInput) { clearInterval(pin); return; }
+      if (typeof I !== 'undefined') I = a.width / 2;
+    }, 100);
+    setTimeout(function(){ clearInterval(pin); }, 4000);
     setTimeout(function(){ if (hint) hint.classList.add('fade'); }, 5000);
   });
   // Steering: one finger dragging anywhere on the canvas.
